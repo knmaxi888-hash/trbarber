@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  BARBER_GUSTAVO
+  BARBER_TONY
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  MERCADO_PAGO
+  TRANSFER
+  OTHER
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  name         String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Barber {
+  id           String   @id @default(uuid())
+  name         String
+  lastName     String
+  phone        String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  appointments Appointment[]
+  user         User?
+}
+
+model Customer {
+  id           String   @id @default(uuid())
+  name         String
+  lastName     String
+  phone        String?
+  email        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  appointments Appointment[]
+}
+
+model Appointment {
+  id            String            @id @default(uuid())
+  date          DateTime
+  time          String
+  status        AppointmentStatus @default(PENDING)
+  price         Float?
+  paymentMethod PaymentMethod?
+  notes         String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  barber        Barber            @relation(fields: [barberId], references: [id])
+  barberId      String
+  customer      Customer          @relation(fields: [customerId], references: [id])
+  customerId    String
+
+  @@unique([barberId, date, time])
+}
+
+model Schedule {
+  id        String   @id @default(uuid())
+  dayOfWeek Int
+  openTime  String
+  closeTime String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
